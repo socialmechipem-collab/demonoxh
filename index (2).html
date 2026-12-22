@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Mạng Lưới Xét Duyệt & Thu Hồi SBT NOXH 2026 (Light Mode)</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --slate: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1320px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .law-badge {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 23px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Khu vực điều khiển hồ sơ */
+    .control-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 26px;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .action-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .rule-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-run {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: background 0.2s;
+    }
+
+    .btn-run:hover { background: #1d4ed8; }
+
+    .btn-revoke {
+      background: var(--amber);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+      transition: all 0.2s;
+      display: none;
+    }
+
+    .btn-revoke.visible {
+      display: inline-block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .btn-revoke:hover { background: #b45309; }
+    .btn-revoke:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-meta {
+      background: #ffffff;
+      color: var(--purple);
+      border: 1.5px solid #c4b5fd;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-meta:hover {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+    }
+
+    /* Chú thích luồng Off-chain vs On-chain */
+    .legend-bar {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .line-sample {
+      width: 32px;
+      height: 3px;
+      border-radius: 4px;
+    }
+
+    .line-offchain { border-top: 3px dashed var(--amber); }
+    .line-onchain { background: var(--purple); }
+    .line-revoke { border-top: 3px dotted var(--red); }
+
+    /* Sơ đồ luồng 4 ô + mũi tên động */
+    .flow-diagram {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .actor-card {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0.6;
+      transition: all 0.4s ease;
+    }
+
+    .actor-card.active {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .a1.active { border-color: var(--amber); box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12); }
+    .a2.active { border-color: var(--blue); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12); }
+    .a3.active { border-color: var(--purple); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.12); }
+    .a3.revoked { border-color: var(--red); box-shadow: 0 8px 20px rgba(220, 38, 38, 0.14); }
+    .a4.active.pass { border-color: var(--green); box-shadow: 0 8px 20px rgba(5, 150, 105, 0.14); }
+    .a4.active.fail { border-color: var(--red); box-shadow: 0 8px 20px rgba(220, 38, 38, 0.14); }
+    .a4.active.revoked { border-color: var(--amber); box-shadow: 0 8px 20px rgba(217, 119, 6, 0.16); }
+
+    .role-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+
+    .a1 .role-badge { background: var(--amber-soft); color: var(--amber); }
+    .a2 .role-badge { background: var(--blue-soft); color: var(--blue); }
+    .a3 .role-badge { background: var(--purple-soft); color: var(--purple); }
+    .a4 .role-badge { background: var(--green-soft); color: var(--green); }
+
+    .actor-card h3 { font-size: 15px; margin-bottom: 4px; color: var(--text-main); }
+    .actor-sub { font-size: 11.5px; color: var(--text-light); margin-bottom: 10px; }
+
+    .actor-box {
+      flex: 1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 4px 0;
+      gap: 6px;
+    }
+    .kv:last-child { border-bottom: none; }
+
+    .ok { color: var(--green); font-weight: 700; }
+    .no { color: var(--red); font-weight: 700; }
+    .zk { color: var(--purple); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 700; }
+    .foot-note { margin-top: 8px; font-size: 11px; color: var(--text-light); font-style: italic; }
+
+    /* Mũi tên động giữa các ô */
+    .arrow-col {
+      width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .arrow-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      line-height: 1.25;
+      transition: all 0.3s;
+    }
+
+    .lbl-off { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .lbl-on { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .lbl-rev { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    .arrow-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arrow-track.offchain {
+      background: repeating-linear-gradient(90deg, #fde68a 0px, #fde68a 6px, transparent 6px, transparent 10px);
+    }
+
+    .arrow-pulse {
+      position: absolute;
+      top: 0;
+      left: -45%;
+      width: 45%;
+      height: 100%;
+      border-radius: 99px;
+      opacity: 0;
+    }
+
+    .arrow-col.sending-off .arrow-pulse {
+      background: var(--amber);
+      animation: flowMove 0.9s ease-in-out forwards;
+    }
+
+    .arrow-col.sending-on .arrow-pulse {
+      background: var(--purple);
+      animation: flowMove 0.9s ease-in-out forwards;
+    }
+
+    .arrow-col.sending-ok .arrow-pulse {
+      background: var(--green);
+      animation: flowMove 0.9s ease-in-out forwards;
+    }
+
+    .arrow-col.sending-fail .arrow-pulse {
+      background: var(--red);
+      animation: flowMove 0.9s ease-in-out forwards;
+    }
+
+    .arrow-col.sending-rev .arrow-pulse {
+      background: var(--red);
+      animation: flowReverse 0.9s ease-in-out forwards;
+    }
+
+    .arrow-head {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #94a3b8;
+      transition: color 0.3s;
+    }
+
+    .arrow-col.sending-off .arrow-head { color: var(--amber); }
+    .arrow-col.sending-on .arrow-head { color: var(--purple); }
+    .arrow-col.sending-ok .arrow-head { color: var(--green); }
+    .arrow-col.sending-fail .arrow-head,
+    .arrow-col.sending-rev .arrow-head { color: var(--red); }
+
+    @keyframes flowMove {
+      0% { left: -45%; opacity: 1; }
+      100% { left: 100%; opacity: 1; }
+    }
+
+    @keyframes flowReverse {
+      0% { left: 100%; opacity: 1; }
+      100% { left: -45%; opacity: 1; }
+    }
+
+    /* Thanh trạng thái */
+    .status-strip {
+      margin-top: 20px;
+      background: var(--blue-soft);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Ngăn xem cấu trúc Metadata SBT */
+    .metadata-drawer {
+      display: none;
+      margin-top: 22px;
+      background: #ffffff;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+    }
+
+    .metadata-drawer.open {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .meta-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-header h4 {
+      font-size: 15.5px;
+      color: var(--purple);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .json-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #1e293b;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .j-key { color: #1d4ed8; font-weight: 700; }
+    .j-pub { color: #059669; font-weight: 700; }
+    .j-hash { color: #7c3aed; font-weight: 700; }
+    .j-rev { color: #dc2626; font-weight: 700; }
+    .j-cmt { color: #64748b; font-style: italic; }
+
+    .meta-explain {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .meta-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-card.pub { background: var(--green-soft); border-color: #a7f3d0; }
+    .meta-card.priv { background: var(--purple-soft); border-color: #ddd6fe; }
+    .meta-card.rev { background: var(--red-soft); border-color: #fecaca; }
+
+    .meta-card h5 { font-size: 13px; margin-bottom: 5px; }
+    .meta-card ul { padding-left: 18px; color: var(--text-muted); line-height: 1.5; }
+
+    @media (max-width: 1050px) {
+      .flow-diagram { flex-direction: column; gap: 10px; }
+      .arrow-col { width: 100%; height: 46px; flex-direction: row; gap: 10px; }
+      .arrow-track { width: 140px; }
+      .meta-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .grid-inputs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="law-badge">Cập nhật Nghị định 136/2026/NĐ-CP & Luật Nhà ở 2023 (sửa đổi)</div>
+      <h1>Vòng Đời Soulbound Token (SBT) Trong Xét Duyệt Nhà Ở Xã Hội (NOXH)</h1>
+      <p>Mô phỏng trọn vẹn từ cấp chứng thực Off-chain → Xác minh zk-KYC → Cấp phát SBT → Thu hồi (Revoke) sau khi ký hợp đồng</p>
+    </div>
+
+    <!-- Bảng nhập thông số -->
+    <div class="control-panel">
+      <div class="panel-top">
+        <span class="panel-title">Thiết lập hồ sơ công dân (Dữ liệu ký số trên VNeID)</span>
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset('singlePass')">✅ Mẫu 1: Độc thân đạt chuẩn (22tr)</button>
+          <button class="preset-btn" onclick="applyPreset('couplePass')">✅ Mẫu 2: Vợ chồng + 2 con ưu tiên (46tr)</button>
+          <button class="preset-btn" onclick="applyPreset('overIncome')">❌ Mẫu 3: Thu nhập vượt trần (55tr)</button>
+          <button class="preset-btn" onclick="applyPreset('overArea')">❌ Mẫu 4: Nhà ≥ 15m²/người</button>
+        </div>
+      </div>
+
+      <div class="grid-inputs">
+        <div class="field">
+          <label>1. Nhóm đối tượng (Điều 76 Luật Nhà ở)</label>
+          <select id="groupType">
+            <option value="eligible" selected>Người thu nhập thấp đô thị / Công nhân KCN / Công chức</option>
+            <option value="merit">Người có công cách mạng / Thân nhân liệt sĩ / Khuyết tật</option>
+            <option value="ineligible">Không thuộc 11 nhóm đối tượng luật định</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>2. Tình trạng gia đình (Trần thu nhập NĐ 136/2026)</label>
+          <select id="familyStatus" onchange="updateHint()">
+            <option value="single" selected>Độc thân (Trần ≤ 25 triệu/tháng)</option>
+            <option value="singleParent">Độc thân nuôi con dưới 18 tuổi (Trần ≤ 35 triệu/tháng)</option>
+            <option value="married">Đã kết hôn - Tổng 2 vợ chồng (Trần ≤ 50 triệu/tháng)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>3. Tổng thu nhập thực nhận/tháng (VNĐ)</label>
+          <input type="number" id="income" value="22000000" step="1000000" />
+        </div>
+
+        <div class="field">
+          <label>4. Tình trạng nhà ở tại tỉnh/thành có dự án</label>
+          <select id="housing">
+            <option value="none" selected>Chưa có nhà ở thuộc sở hữu</option>
+            <option value="small">Có nhà nhưng diện tích bình quân &lt; 15m² sàn/người</option>
+            <option value="large">Đã có nhà ở diện tích ≥ 15m² sàn/người</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>5. Lịch sử hưởng chính sách nhà ở</label>
+          <select id="history">
+            <option value="never" selected>Chưa từng được mua/thuê mua NOXH</option>
+            <option value="used">Đã từng được hỗ trợ nhà ở trước đây</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>6. Nhóm ưu tiên (Luật Nhà ở sửa đổi 2026)</label>
+          <select id="priority">
+            <option value="normal" selected>Diện thông thường (Xét duyệt chuẩn)</option>
+            <option value="twoChildren">Có từ 2 con đẻ trở lên (có con sinh từ 1/7/2026)</option>
+            <option value="special">Người có công / Người khuyết tật</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <span class="rule-hint" id="ruleHint">Ngưỡng thu nhập đang áp dụng: <strong>≤ 25.000.000 đ/tháng</strong></span>
+        <div class="btn-group">
+          <button class="btn-meta" onclick="toggleMetadata()">🔍 Xem Metadata SBT</button>
+          <button class="btn-revoke" id="btnRevoke" onclick="runRevokeFlow()">🔒 Ký Hợp Đồng & Thu Hồi (Revoke) SBT</button>
+          <button class="btn-run" onclick="runNetworkFlow()">⚡ Chạy Luồng Cấp SBT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chú thích Off-chain / On-chain / Revoke -->
+    <div class="legend-bar">
+      <div class="legend-item">
+        <span class="line-sample line-offchain"></span>
+        <span>Off-chain: Ký số chứng thực VC về ví VNeID</span>
+      </div>
+      <div class="legend-item">
+        <span class="line-sample line-onchain"></span>
+        <span>On-chain: Gửi bằng chứng ZKP & cấp phát SBT</span>
+      </div>
+      <div class="legend-item">
+        <span class="line-sample line-revoke"></span>
+        <span>Hậu kiểm: Thu hồi (Revoke) SBT sau khi ký hợp đồng mua/thuê mua</span>
+      </div>
+    </div>
+
+    <!-- Sơ đồ luồng 4 bên có mũi tên động -->
+    <div class="flow-diagram">
+      <!-- BÊN 1: CSDL NHÀ NƯỚC -->
+      <div class="actor-card a1 active" id="actor1">
+        <span class="role-badge">Nguồn Gốc • Off-chain</span>
+        <h3>🏛️ CSDL Quốc Gia</h3>
+        <div class="actor-sub">Công an / Thuế / Đất đai</div>
+        <div class="actor-box" id="box1"></div>
+      </div>
+
+      <!-- MŨI TÊN 1 -->
+      <div class="arrow-col" id="arrow1">
+        <span class="arrow-label lbl-off" id="lbl1">Off-chain<br>Ký số VC</span>
+        <div class="arrow-track offchain"><div class="arrow-pulse"></div></div>
+        <span class="arrow-head" id="head1">➔</span>
+      </div>
+
+      <!-- BÊN 2: CÔNG DÂN & VÍ VNEID -->
+      <div class="actor-card a2" id="actor2">
+        <span class="role-badge">Người Dân • Ví Cá Nhân</span>
+        <h3>👤 Công Dân (VNeID)</h3>
+        <div class="actor-sub">Giữ dữ liệu gốc & tạo ZKP</div>
+        <div class="actor-box" id="box2"></div>
+      </div>
+
+      <!-- MŨI TÊN 2 -->
+      <div class="arrow-col" id="arrow2">
+        <span class="arrow-label lbl-on" id="lbl2">On-chain<br>Gửi ZKP</span>
+        <div class="arrow-track"><div class="arrow-pulse"></div></div>
+        <span class="arrow-head" id="head2">➔</span>
+      </div>
+
+      <!-- BÊN 3: MẠCH ZK-KYC & SMART CONTRACT -->
+      <div class="actor-card a3" id="actor3">
+        <span class="role-badge">Lớp Xác Minh • Blockchain</span>
+        <h3>🛡️ Smart Contract & zk-KYC</h3>
+        <div class="actor-sub">Cấp phát & Thu hồi thẻ SBT</div>
+        <div class="actor-box" id="box3"></div>
+      </div>
+
+      <!-- MŨI TÊN 3 -->
+      <div class="arrow-col" id="arrow3">
+        <span class="arrow-label lbl-on" id="lbl3">On-chain<br>Xác thực SBT</span>
+        <div class="arrow-track"><div class="arrow-pulse"></div></div>
+        <span class="arrow-head" id="head3">➔</span>
+      </div>
+
+      <!-- BÊN 4: CHỦ ĐẦU TƯ / SỞ XD / NHCSXH -->
+      <div class="actor-card a4" id="actor4">
+        <span class="role-badge">Đơn Vị Tiếp Nhận</span>
+        <h3>🏢 Chủ Đầu Tư & Sở XD</h3>
+        <div class="actor-sub">Duyệt suất & báo cáo ký HĐ</div>
+        <div class="actor-box" id="box4"></div>
+      </div>
+    </div>
+
+    <!-- Thanh giải thích diễn biến -->
+    <div class="status-strip" id="statusStrip">
+      Nhấn <strong>"Chạy Luồng Cấp SBT"</strong> để xem quy trình xét duyệt, sau đó bấm <strong>"Ký Hợp Đồng & Thu Hồi (Revoke) SBT"</strong> để xem cơ chế chống nộp hồ sơ nhiều dự án.
+    </div>
+
+    <!-- Ngăn chi tiết Metadata SBT phục vụ Q&A kỹ thuật -->
+    <div class="metadata-drawer" id="metadataDrawer">
+      <div class="meta-header">
+        <h4>🧬 Cấu Trúc Metadata Bên Trong Thẻ Soulbound Token (Chuẩn ERC-5192 / Non-Transferable)</h4>
+        <button class="preset-btn" onclick="toggleMetadata()">✕ Đóng chi tiết</button>
+      </div>
+      <div class="meta-grid">
+        <div class="json-box" id="jsonPreview"></div>
+        <div class="meta-explain">
+          <div class="meta-card pub">
+            <h5 style="color: var(--green);">✅ Các trường Công khai (Public On-chain)</h5>
+            <ul>
+              <li><strong>status:</strong> Trạng thái vòng đời của thẻ: <code>ACTIVE</code> (Đang hiệu lực nộp hồ sơ) hoặc <code>REVOKED_CONTRACT_SIGNED</code> (Đã thu hồi sau khi ký hợp đồng mua/thuê mua).</li>
+              <li><strong>priorityTier & transferable:</strong> Khóa cứng <code>false</code> (ERC-5192), chống cò mồi chuyển nhượng suất.</li>
+            </ul>
+          </div>
+          <div class="meta-card rev">
+            <h5 style="color: var(--red);">🔒 Cơ chế Thu hồi (Revoke) & Chống trục lợi nhiều dự án</h5>
+            <ul>
+              <li>Ngay khi công dân ký hợp đồng mua/thuê mua NOXH thành công, Sở Xây dựng / Chủ đầu tư gửi giao dịch gọi hàm <code>revokeSBT()</code> lên Smart Contract.</li>
+              <li>Thẻ SBT chuyển sang trạng thái <strong>Vô hiệu hóa (Revoked)</strong> và cập nhật <code>nullifierHash</code> vào danh sách <em>Đã hưởng chính sách</em>, ngăn chặn việc dùng 1 hồ sơ đi nộp cùng lúc ở nhiều dự án khác nhau.</li>
+            </ul>
+          </div>
+          <div class="meta-card priv">
+            <h5 style="color: var(--purple);">🛡️ Các trường Băm Ẩn Danh (Zero-Knowledge)</h5>
+            <ul>
+              <li><strong>nullifierHash & zkIncomeCommitment:</strong> Xác nhận thu nhập dưới trần NĐ 136/2026 mà không bao giờ lưu số tiền lương hay số CCCD gốc trên chuỗi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timers = [];
+    let currentSBT = {
+      issued: false,
+      revoked: false,
+      code: '',
+      priorityCode: 'STANDARD_ELIGIBLE',
+      priorityText: 'Diện tiêu chuẩn'
+    };
+
+    const thresholds = {
+      single: { limit: 25000000, label: 'Độc thân (≤ 25tr/tháng)' },
+      singleParent: { limit: 35000000, label: 'Độc thân nuôi con nhỏ (≤ 35tr/tháng)' },
+      married: { limit: 50000000, label: 'Vợ chồng (Tổng ≤ 50tr/tháng)' }
+    };
+
+    function formatVND(n) {
+      return Number(n).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function updateHint() {
+      const fam = document.getElementById('familyStatus').value;
+      const info = thresholds[fam];
+      document.getElementById('ruleHint').innerHTML =
+        `Ngưỡng thu nhập đang áp dụng: <strong>≤ ${formatVND(info.limit)}/tháng</strong> (${info.label})`;
+    }
+
+    function toggleMetadata() {
+      document.getElementById('metadataDrawer').classList.toggle('open');
+    }
+
+    function applyPreset(key) {
+      if (key === 'singlePass') {
+        document.getElementById('groupType').value = 'eligible';
+        document.getElementById('familyStatus').value = 'single';
+        document.getElementById('income').value = 22000000;
+        document.getElementById('housing').value = 'none';
+        document.getElementById('history').value = 'never';
+        document.getElementById('priority').value = 'normal';
+      } else if (key === 'couplePass') {
+        document.getElementById('groupType').value = 'eligible';
+        document.getElementById('familyStatus').value = 'married';
+        document.getElementById('income').value = 46000000;
+        document.getElementById('housing').value = 'small';
+        document.getElementById('history').value = 'never';
+        document.getElementById('priority').value = 'twoChildren';
+      } else if (key === 'overIncome') {
+        document.getElementById('groupType').value = 'eligible';
+        document.getElementById('familyStatus').value = 'married';
+        document.getElementById('income').value = 55000000;
+        document.getElementById('housing').value = 'none';
+        document.getElementById('history').value = 'never';
+        document.getElementById('priority').value = 'normal';
+      } else if (key === 'overArea') {
+        document.getElementById('groupType').value = 'eligible';
+        document.getElementById('familyStatus').value = 'single';
+        document.getElementById('income').value = 18000000;
+        document.getElementById('housing').value = 'large';
+        document.getElementById('history').value = 'never';
+        document.getElementById('priority').value = 'normal';
+      }
+      updateHint();
+      runNetworkFlow();
+    }
+
+    function clearAllTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function resetArrowLabels() {
+      document.getElementById('lbl1').className = 'arrow-label lbl-off';
+      document.getElementById('lbl1').innerHTML = 'Off-chain<br>Ký số VC';
+      document.getElementById('head1').textContent = '➔';
+
+      document.getElementById('lbl2').className = 'arrow-label lbl-on';
+      document.getElementById('lbl2').innerHTML = 'On-chain<br>Gửi ZKP';
+      document.getElementById('head2').textContent = '➔';
+
+      document.getElementById('lbl3').className = 'arrow-label lbl-on';
+      document.getElementById('lbl3').innerHTML = 'On-chain<br>Xác thực SBT';
+      document.getElementById('head3').textContent = '➔';
+    }
+
+    function updateMetadataJSON(state, sbtCode, priorityCode) {
+      const jsonEl = document.getElementById('jsonPreview');
+      if (state === 'REJECTED') {
+        jsonEl.innerHTML = `<span class="j-cmt">// Trạng thái: Hồ sơ KHÔNG ĐẠT điều kiện nên không tồn tại Token Metadata trên chuỗi.</span>
+{
+  <span class="j-key">"minted"</span>: <span class="j-rev">false</span>,
+  <span class="j-key">"reason"</span>: <span class="j-cmt">"ZK_PROOF_VERIFICATION_FAILED"</span>,
+  <span class="j-key">"leakedPersonalData"</span>: <span class="j-pub">null</span> <span class="j-cmt">// Tuyệt đối không lưu lương hay CCCD</span>
+}`;
+        return;
+      }
+
+      if (state === 'REVOKED') {
+        jsonEl.innerHTML = `<span class="j-cmt">// Trạng thái: ĐÃ THU HỒI (REVOKED) sau khi công dân ký hợp đồng mua/thuê mua NOXH</span>
+{
+  <span class="j-key">"tokenStandard"</span>: <span class="j-pub">"ERC-5192 (Soulbound)"</span>,
+  <span class="j-key">"tokenId"</span>: <span class="j-pub">"${sbtCode}"</span>,
+  <span class="j-key">"status"</span>: <span class="j-rev">"REVOKED_CONTRACT_SIGNED"</span>, <span class="j-cmt">// Khóa sử dụng ở các dự án khác</span>
+  <span class="j-key">"revokedBy"</span>: <span class="j-pub">"SO_XAY_DUNG_AUTHORITY"</span>,
+  <span class="j-key">"transferable"</span>: <span class="j-rev">false</span>,
+  <span class="j-key">"privacyPreservingProofs"</span>: {
+    <span class="j-key">"nullifierHash"</span>: <span class="j-hash">"0x9f84c2...e71a"</span>, <span class="j-cmt">// Đánh dấu đã hưởng chính sách</span>
+    <span class="j-key">"rawSalaryExposed"</span>: <span class="j-pub">false</span>
+  }
+}`;
+        return;
+      }
+
+      jsonEl.innerHTML = `{
+  <span class="j-key">"tokenStandard"</span>: <span class="j-pub">"ERC-5192 (Soulbound)"</span>,
+  <span class="j-key">"tokenId"</span>: <span class="j-pub">"${sbtCode}"</span>,
+  <span class="j-key">"status"</span>: <span class="j-pub">"ACTIVE"</span>, <span class="j-cmt">// Đang hiệu lực để nộp hồ sơ dự án NOXH</span>
+  <span class="j-key">"transferable"</span>: <span class="j-rev">false</span>, <span class="j-cmt">// Khóa cứng chống mua bán suất</span>
+  <span class="j-key">"publicAttributes"</span>: {
+    <span class="j-key">"eligibleForNOXH"</span>: <span class="j-pub">true</span>,
+    <span class="j-key">"lawReference"</span>: <span class="j-pub">"ND-136-2026-ND-CP"</span>,
+    <span class="j-key">"priorityTier"</span>: <span class="j-pub">"${priorityCode}"</span>,
+    <span class="j-key">"validUntil"</span>: <span class="j-pub">"2027-06-30"</span>
+  },
+  <span class="j-key">"privacyPreservingProofs"</span>: {
+    <span class="j-key">"nullifierHash"</span>: <span class="j-hash">"0x9f84c2...e71a"</span>, <span class="j-cmt">// Chống nộp trùng 1 CCCD</span>
+    <span class="j-key">"zkIncomeCommitment"</span>: <span class="j-hash">"0x3b71a0...89c4"</span>, <span class="j-cmt">// Ẩn số lương thực tế</span>
+    <span class="j-key">"rawSalaryExposed"</span>: <span class="j-pub">false</span>
+  }
+}`;
+    }
+
+    function runNetworkFlow() {
+      clearAllTimers();
+      resetArrowLabels();
+
+      const btnRevoke = document.getElementById('btnRevoke');
+      btnRevoke.classList.remove('visible');
+      btnRevoke.disabled = false;
+      btnRevoke.textContent = '🔒 Ký Hợp Đồng & Thu Hồi (Revoke) SBT';
+
+      const groupType = document.getElementById('groupType').value;
+      const familyStatus = document.getElementById('familyStatus').value;
+      const income = Number(document.getElementById('income').value) || 0;
+      const housing = document.getElementById('housing').value;
+      const history = document.getElementById('history').value;
+      const priority = document.getElementById('priority').value;
+
+      const limit = thresholds[familyStatus].limit;
+      const isGroupOk = groupType !== 'ineligible';
+      const isIncomeOk = income <= limit;
+      const isHousingOk = housing === 'none' || housing === 'small';
+      const isHistoryOk = history === 'never';
+      const isAllPass = isGroupOk && isIncomeOk && isHousingOk && isHistoryOk;
+
+      const isPriority = priority !== 'normal';
+      const priorityText = priority === 'twoChildren'
+        ? 'Ưu tiên: ≥ 2 con (sinh từ 1/7/2026)'
+        : (priority === 'special' ? 'Ưu tiên: Người có công / Khuyết tật' : 'Diện tiêu chuẩn');
+      const priorityCode = priority === 'twoChildren'
+        ? 'PRIORITY_TWO_CHILDREN_2026'
+        : (priority === 'special' ? 'PRIORITY_MERIT_DISABILITY' : 'STANDARD_ELIGIBLE');
+
+      const sbtCode = 'SBT-NOXH-2026-' + Math.floor(10000 + Math.random() * 90000);
+      currentSBT = { issued: false, revoked: false, code: sbtCode, priorityCode, priorityText };
+
+      updateMetadataJSON(isAllPass ? 'ACTIVE' : 'REJECTED', sbtCode, priorityCode);
+
+      const a1 = document.getElementById('actor1');
+      const a2 = document.getElementById('actor2');
+      const a3 = document.getElementById('actor3');
+      const a4 = document.getElementById('actor4');
+      const ar1 = document.getElementById('arrow1');
+      const ar2 = document.getElementById('arrow2');
+      const ar3 = document.getElementById('arrow3');
+      const strip = document.getElementById('statusStrip');
+
+      [a1, a2, a3, a4].forEach(el => el.classList.remove('active', 'pass', 'fail', 'revoked'));
+      [ar1, ar2, ar3].forEach(el => el.className = 'arrow-col');
+
+      // BƯỚC 1: CSDL Quốc gia ký số Off-chain
+      a1.classList.add('active');
+      document.getElementById('box1').innerHTML = `
+        <div class="kv"><span>Bộ Công an:</span><span class="ok">Ký số VNeID & con cái</span></div>
+        <div class="kv"><span>Thuế / BHXH:</span><span class="ok">Xác nhận thu nhập thực</span></div>
+        <div class="kv"><span>Đất đai:</span><span class="ok">Xác nhận diện tích nhà ở</span></div>
+        <div class="foot-note">🏛️ CSDL Nhà nước chỉ cấp chữ ký số trực tiếp cho công dân (Off-chain).</div>
+      `;
+      document.getElementById('box2').innerHTML = '⏳ Đang chờ nhận chứng thực số (VC) về ví VNeID...';
+      document.getElementById('box3').innerHTML = '⏳ Đang chờ nhận bằng chứng toán học ZKP...';
+      document.getElementById('box4').innerHTML = '⏳ Đang chờ kiểm tra trạng thái SBT trên chuỗi...';
+      strip.style.borderLeftColor = '#d97706';
+      strip.style.background = '#fffbeb';
+      strip.innerHTML = '<strong>Bước 1 (Off-chain):</strong> Các CSDL Quốc gia ký số xác thực dữ liệu gốc và gửi trực tiếp về ví VNeID của công dân.';
+
+      timers.push(setTimeout(() => {
+        ar1.classList.add('sending-off');
+      }, 450));
+
+      // BƯỚC 2: Công dân trên ví VNeID tạo bằng chứng ZKP cục bộ
+      timers.push(setTimeout(() => {
+        a2.classList.add('active');
+        strip.style.borderLeftColor = '#2563eb';
+        strip.style.background = '#eff6ff';
+        document.getElementById('box2').innerHTML = `
+          <div class="kv"><span>Đối tượng:</span><span class="${isGroupOk ? 'ok' : 'no'}">${isGroupOk ? 'Thuộc Điều 76' : 'Không thuộc diện'}</span></div>
+          <div class="kv"><span>Thu nhập thực:</span><span class="${isIncomeOk ? 'ok' : 'no'}">${formatVND(income)}</span></div>
+          <div class="kv"><span>Nhà ở hiện tại:</span><span class="${isHousingOk ? 'ok' : 'no'}">${housing === 'none' ? 'Chưa có nhà' : (housing === 'small' ? '< 15m²/người' : '≥ 15m²/người')}</span></div>
+          <div class="kv"><span>Chính sách cũ:</span><span class="${isHistoryOk ? 'ok' : 'no'}">${isHistoryOk ? 'Chưa hưởng' : 'Đã từng hưởng'}</span></div>
+          <div class="foot-note">📱 Tự tính toán bằng chứng ZKP ngay trên điện thoại, không gửi bảng lương lên mạng.</div>
+        `;
+        strip.innerHTML = '<strong>Bước 2 (Ví VNeID cá nhân):</strong> Thiết bị người dân tự tạo bằng chứng ZKP từ dữ liệu đã ký số, giữ kín hoàn toàn mức lương và số định danh.';
+      }, 1200));
+
+      timers.push(setTimeout(() => {
+        ar2.classList.add('sending-on');
+      }, 1800));
+
+      // BƯỚC 3: Mạch zk-KYC xác minh On-chain
+      timers.push(setTimeout(() => {
+        a3.classList.add('active');
+        strip.style.borderLeftColor = '#7c3aed';
+        strip.style.background = '#f5f3ff';
+        document.getElementById('box3').innerHTML = `
+          <div class="kv"><span>1. Nhóm đối tượng:</span><span class="${isGroupOk ? 'zk' : 'no'}">${isGroupOk ? 'ĐẠT' : 'KHÔNG ĐẠT'}</span></div>
+          <div class="kv"><span>2. Thu nhập ≤ ${limit/1000000}tr:</span><span class="${isIncomeOk ? 'zk' : 'no'}">${isIncomeOk ? 'ĐẠT (Ẩn lương)' : 'VƯỢT MỨC'}</span></div>
+          <div class="kv"><span>3. Nhà ở (<15m²):</span><span class="${isHousingOk ? 'zk' : 'no'}">${isHousingOk ? 'ĐẠT' : 'KHÔNG ĐẠT'}</span></div>
+          <div class="kv"><span>4. Lịch sử NOXH:</span><span class="${isHistoryOk ? 'zk' : 'no'}">${isHistoryOk ? 'ĐẠT' : 'ĐÃ HƯỞNG'}</span></div>
+          <div class="kv"><span>Lệnh Smart Contract:</span><span class="${isAllPass ? 'ok' : 'no'}">${isAllPass ? 'MINT SBT (ACTIVE)' : 'REJECT'}</span></div>
+          <div class="foot-note">🛡️ Blockchain chỉ kiểm tra đúng/sai của phép toán mật mã, không chứa dữ liệu thô.</div>
+        `;
+        strip.innerHTML = `<strong>Bước 3 (On-chain zk-KYC):</strong> Hợp đồng thông minh xác nhận bằng chứng ZKP hợp lệ = <strong>${isAllPass ? 'TRUE' : 'FALSE'}</strong>.`;
+      }, 2600));
+
+      timers.push(setTimeout(() => {
+        ar3.classList.add(isAllPass ? 'sending-ok' : 'sending-fail');
+      }, 3200));
+
+      // BƯỚC 4: Chủ đầu tư / Sở XD / Ngân hàng CSXH
+      timers.push(setTimeout(() => {
+        a4.classList.add('active', isAllPass ? 'pass' : 'fail');
+        if (isAllPass) {
+          currentSBT.issued = true;
+          btnRevoke.classList.add('visible');
+          strip.style.borderLeftColor = '#059669';
+          strip.style.background = '#ecfdf5';
+          document.getElementById('box4').innerHTML = `
+            <div class="kv"><span>Mã thẻ SBT:</span><span class="ok">${sbtCode}</span></div>
+            <div class="kv"><span>Trạng thái thẻ:</span><span class="ok">ACTIVE (Hợp lệ)</span></div>
+            <div class="kv"><span>Nhóm ưu tiên:</span><span class="${isPriority ? 'warn' : 'ok'}">${priorityText}</span></div>
+            <div class="kv"><span>Sở XD & NHCSXH:</span><span class="ok">Duyệt suất & giải ngân</span></div>
+            <div class="foot-note">✅ Chủ đầu tư xác minh 1 giây qua mã SBT. Bấm <strong>"Ký Hợp Đồng & Thu Hồi SBT"</strong> để xem bước hậu kiểm!</div>
+          `;
+          strip.innerHTML = `<strong>Hoàn tất Cấp SBT (Bước 4):</strong> Đã cấp <strong>${sbtCode}</strong> (ACTIVE). Bạn có thể bấm nút màu cam <strong>"Ký Hợp Đồng & Thu Hồi (Revoke) SBT"</strong> phía trên để mô phỏng bước hậu kiểm sau khi mua nhà.`;
+        } else {
+          strip.style.borderLeftColor = '#dc2626';
+          strip.style.background = '#fef2f2';
+          document.getElementById('box4').innerHTML = `
+            <div class="kv"><span>Trạng thái SBT:</span><span class="no">Không được cấp</span></div>
+            <div class="kv"><span>Tiếp nhận dự án:</span><span class="no">Chặn tự động</span></div>
+            <div class="kv"><span>Bảo mật hồ sơ:</span><span class="ok">Không lộ lương/CCCD</span></div>
+            <div class="foot-note">⚠️ Lọc tự động hồ sơ không đủ chuẩn mà vẫn giữ kín thông tin cá nhân của người nộp.</div>
+          `;
+          strip.innerHTML = '<strong>Hoàn tất (Bước 4):</strong> Hồ sơ chưa thỏa điều kiện luật định nên <strong>không cấp SBT</strong> (toàn bộ thu nhập và dữ liệu gốc vẫn được bảo mật).';
+        }
+      }, 4000));
+    }
+
+    // MÔ PHỎNG BƯỚC THU HỒI (REVOKE) SBT SAU KHI KÝ HỢP ĐỒNG
+    function runRevokeFlow() {
+      if (!currentSBT.issued || currentSBT.revoked) return;
+      clearAllTimers();
+
+      const btnRevoke = document.getElementById('btnRevoke');
+      btnRevoke.disabled = true;
+      btnRevoke.textContent = '⏳ Đang gửi lệnh thu hồi...';
+
+      const a2 = document.getElementById('actor2');
+      const a3 = document.getElementById('actor3');
+      const a4 = document.getElementById('actor4');
+      const ar2 = document.getElementById('arrow2');
+      const ar3 = document.getElementById('arrow3');
+      const strip = document.getElementById('statusStrip');
+
+      // Bước 1 của Revoke: Chủ đầu tư & Sở XD xác nhận đã ký HĐ mua/thuê mua
+      a4.classList.remove('pass');
+      a4.classList.add('revoked');
+      document.getElementById('box4').innerHTML = `
+        <div class="kv"><span>Hợp đồng NOXH:</span><span class="ok">Đã ký & công chứng</span></div>
+        <div class="kv"><span>Mã thẻ SBT:</span><span class="warn">${currentSBT.code}</span></div>
+        <div class="kv"><span>Hành động Sở XD:</span><span class="no">Gửi lệnh revokeSBT()</span></div>
+        <div class="foot-note">🏛️ Sở Xây dựng & Chủ đầu tư kích hoạt thu hồi quyền nộp hồ sơ tại các dự án khác.</div>
+      `;
+      strip.style.borderLeftColor = '#d97706';
+      strip.style.background = '#fffbeb';
+      strip.innerHTML = `<strong>Hậu kiểm (1/3):</strong> Công dân đã ký hợp đồng mua/thuê mua NOXH thành công. Chủ đầu tư & Sở Xây dựng gửi lệnh <code>revokeSBT()</code> về Smart Contract...`;
+
+      // Mũi tên 3 chạy ngược từ Chủ đầu tư -> Smart Contract
+      timers.push(setTimeout(() => {
+        ar3.className = 'arrow-col sending-rev';
+        document.getElementById('lbl3').className = 'arrow-label lbl-rev';
+        document.getElementById('lbl3').innerHTML = 'On-chain<br>Lệnh Revoke';
+        document.getElementById('head3').textContent = '⬅';
+      }, 500));
+
+      // Bước 2 của Revoke: Smart Contract khóa vĩnh viễn SBT & ghi nhận Nullifier
+      timers.push(setTimeout(() => {
+        currentSBT.revoked = true;
+        updateMetadataJSON('REVOKED', currentSBT.code, currentSBT.priorityCode);
+
+        a3.classList.add('revoked');
+        document.getElementById('box3').innerHTML = `
+          <div class="kv"><span>Trạng thái SBT:</span><span class="no">REVOKED (Vô hiệu hóa)</span></div>
+          <div class="kv"><span>Nullifier Hash:</span><span class="warn">Đã khóa vĩnh viễn</span></div>
+          <div class="kv"><span>Nộp dự án khác:</span><span class="no">Tự động từ chối</span></div>
+          <div class="kv"><span>Dữ liệu cá nhân:</span><span class="ok">Vẫn ẩn danh 100%</span></div>
+          <div class="foot-note">🔒 Triệt tiêu tình trạng 1 người đứng tên nộp hồ sơ mua nhiều dự án NOXH cùng lúc.</div>
+        `;
+        strip.style.borderLeftColor = '#dc2626';
+        strip.style.background = '#fef2f2';
+        strip.innerHTML = `<strong>Hậu kiểm (2/3):</strong> Smart Contract chuyển trạng thái <strong>${currentSBT.code}</strong> sang <strong>REVOKED</strong> và ghi nhận mã <code>nullifierHash</code> đã hưởng chính sách.`;
+      }, 1400));
+
+      // Mũi tên 2 chạy ngược báo cập nhật trạng thái về Ví VNeID
+      timers.push(setTimeout(() => {
+        ar2.className = 'arrow-col sending-rev';
+        document.getElementById('lbl2').className = 'arrow-label lbl-rev';
+        document.getElementById('lbl2').innerHTML = 'Cập nhật<br>Đã hưởng';
+        document.getElementById('head2').textContent = '⬅';
+      }, 2100));
+
+      // Bước 3 của Revoke: Ví VNeID của công dân hiển thị thẻ đã sử dụng
+      timers.push(setTimeout(() => {
+        document.getElementById('box2').innerHTML = `
+          <div class="kv"><span>Thẻ ${currentSBT.code}:</span><span class="no">ĐÃ THU HỒI (Đã mua nhà)</span></div>
+          <div class="kv"><span>Lịch sử chính sách:</span><span class="warn">Đã hưởng hỗ trợ NOXH</span></div>
+          <div class="kv"><span>Quyền riêng tư:</span><span class="ok">Không lộ bảng lương/CCCD</span></div>
+          <div class="foot-note">📱 Ví VNeID lưu chứng nhận đã hoàn tất chính sách; không thể tái sử dụng để xin cấp SBT mới.</div>
+        `;
+        btnRevoke.textContent = '✓ Đã Thu Hồi (Revoked) SBT';
+        strip.innerHTML = `<strong>Hoàn tất Vòng Đời SBT (3/3):</strong> Thẻ <strong>${currentSBT.code}</strong> đã được thu hồi sau khi ký hợp đồng. Công dân không thể dùng lại hồ sơ này để nộp ở dự án khác (bấm <em>"Xem Metadata SBT"</em> để xem JSON đã đổi sang <code>REVOKED</code>).`;
+      }, 2900));
+    }
+
+    updateHint();
+    runNetworkFlow();
+  </script>
+</body>
+</html>
